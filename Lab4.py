@@ -1,35 +1,7 @@
 from enum import Enum
 from fastapi import FastAPI, HTTPException, status, Depends
 from pydantic import BaseModel
-from sqlalchemy import create_engine, Column, Integer, String, JSON, select
-from sqlalchemy.orm import declarative_base, sessionmaker, Session
-
-# Настройка БД ((SQLite и SQLAlchemy))
-DATABASE_URL = "sqlite:///./students.db"
-engine = create_engine(DATABASE_URL, connect_args={"check_same_thread": False})
-SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
-Base = declarative_base()
-
-# Модель таблицы в БД
-class StudentModel(Base):
-    __tablename__ = "students"
-    id = Column(Integer, primary_key=True, index=True, autoincrement=True)
-    first_name = Column(String, nullable=False)
-    second_name = Column(String, nullable=False)
-    group = Column(Integer, nullable=False)
-    # Хранение списка в формате JSON
-    completed_labs = Column(JSON, default=[])
-
-# Создание таблиц при запуске
-Base.metadata.create_all(bind=engine)
-
-# Генератор сессий БД для внедрения зависимостей
-def get_db():
-    db = SessionLocal()
-    try:
-        yield db
-    finally:
-        db.close()
+from database import students_collection
 
 # Перечень возможных значений по ключу completed_labs
 class LabsChoices(Enum):
